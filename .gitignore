@@ -2,3 +2,7 @@
 /config.php
 /inc/db-local.php
 /inc/install.lock
+
+# Python test artifacts
+__pycache__/
+*.py[cod]
