@@ -84,7 +84,7 @@ try {
     }
     if ($uri === '/sitemap.xml') {
         header('Content-Type: application/xml; charset=utf-8');
-        echo sitemapXml(cfg('site_url'), listRows('projects', true));
+        echo sitemapXml(cfg('site_url'));
         exit;
     }
     if ($uri === '/og.svg') {

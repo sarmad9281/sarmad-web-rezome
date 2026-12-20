@@ -92,7 +92,6 @@ function layout(array $args): string {
 <link rel="stylesheet" href="' . $assets['css'] . '">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
-<link rel="alternate" type="application/rss+xml" title="Sitemap" href="/sitemap.xml">
 <script>document.documentElement.classList.add(\'js\');(function(){var d=matchMedia(\'(prefers-reduced-motion: reduce)\').matches;if(d)document.documentElement.classList.add(\'no-motion\');})();</script>
 ' . $extraHead . '
 </head>
