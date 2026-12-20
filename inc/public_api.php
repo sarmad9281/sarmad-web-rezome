@@ -114,10 +114,28 @@ Sitemap: {$siteUrl}/sitemap.xml
 }
 
 function sitemapXml(string $siteUrl, array $projects = []): string {
-    $url = esc(rtrim($siteUrl, '/') . '/');
-    return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-        . "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
-        . "  <url><loc>{$url}</loc></url>\n</urlset>\n";
+    $today = gmdate('Y-m-d');
+    $urls = [
+        ['loc' => "{$siteUrl}/", 'priority' => '1.0', 'changefreq' => 'weekly'],
+        ['loc' => "{$siteUrl}/#about", 'priority' => '0.8', 'changefreq' => 'monthly'],
+        ['loc' => "{$siteUrl}/#projects", 'priority' => '0.9', 'changefreq' => 'weekly'],
+        ['loc' => "{$siteUrl}/#contact", 'priority' => '0.8', 'changefreq' => 'monthly'],
+    ];
+    foreach ($projects as $p) {
+        if (!empty($p['url']) && preg_match('/^https?:\/\//', $p['url'])) {
+            $urls[] = ['loc' => $p['url'], 'priority' => '0.8', 'changefreq' => 'monthly'];
+        }
+    }
+    $items = '';
+    foreach ($urls as $u) {
+        $items .= "  <url>
+    <loc>" . esc($u['loc']) . "</loc>
+    <lastmod>{$today}</lastmod>
+    <changefreq>{$u['changefreq']}</changefreq>
+    <priority>{$u['priority']}</priority>
+  </url>\n";
+    }
+    return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n{$items}</urlset>\n";
 }
 
 function ogSvg(array $settings, array $profile): string {

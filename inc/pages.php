@@ -25,7 +25,6 @@ function sectionHead(array $a): string {
 
 function pageHeader(array $profile): string {
     $nav = [
-        ['id' => 'services', 'label' => 'خدمات'],
         ['id' => 'about', 'label' => 'درباره من'],
         ['id' => 'projects', 'label' => 'نمونه‌کارها'],
         ['id' => 'contact', 'label' => 'تماس'],
@@ -80,17 +79,32 @@ function wordmark($brand): string {
         </span>';
     }
     return '
-  <div class="wordmark" lang="en" dir="ltr" aria-label="' . esc($name) . '">
+  <h1 class="wordmark" lang="en" dir="ltr" aria-label="' . esc($name) . '">
     <span class="wordmark__tilt" id="wordTilt" aria-hidden="true">' . $chars . '
     </span>
-  </div>';
+  </h1>';
 }
 
 function hero(array $content): string {
     $profile = $content['profile'];
     $settings = $content['settings'];
-    $cta = '<a class="btn btn--primary btn--lg" href="#contact">' . icon('send', 18) . '<span>درباره پروژه‌تان صحبت کنیم</span></a>';
-    $cta .= '<a class="btn btn--ghost btn--lg" href="#projects">' . icon('folder', 18) . '<span>دیدن نمونه‌کارها</span></a>';
+    $stats = array_slice(is_array($profile['stats'] ?? null) ? $profile['stats'] : [], 0, 4);
+    $cta = '<a class="btn btn--primary btn--lg" href="#projects">' . icon('folder', 18) . '<span>مشاهده نمونه‌کارها</span></a>';
+    $cta .= !empty($profile['resume_url'])
+        ? '<a class="btn btn--ghost btn--lg" href="' . esc($profile['resume_url']) . '" target="_blank" rel="noopener noreferrer">' . icon('download', 18) . '<span>مشاهده رزومه</span></a>'
+        : '<a class="btn btn--ghost btn--lg" href="#contact">' . icon('send', 18) . '<span>گفت‌وگو درباره همکاری</span></a>';
+
+    $statsHtml = '';
+    if ($stats) {
+        $rows = '';
+        foreach ($stats as $s) {
+            $rows .= '<div class="hero__stat">
+                <dt>' . esc($s['label'] ?? '') . '</dt>
+                <dd><span class="count" data-count="' . ((int)($s['value'] ?? 0)) . '">۰</span>' . esc($s['suffix'] ?? '') . '</dd>
+              </div>';
+        }
+        $statsHtml = '<dl class="hero__stats reveal-line">' . $rows . '</dl>';
+    }
 
     return '
 <section class="hero" id="top" data-section="top">
@@ -108,10 +122,10 @@ function hero(array $content): string {
         <span class="lat">' . esc(($settings['hero_subline'] ?? '') ?: 'Web Designer & Developer') . '</span>
       </p>
       ' . wordmark($profile['brand'] ?? '') . '
-      <h1 class="hero__role hero__headline reveal-line">طراحی سایت برای ایده‌ها و کسب‌وکارها</h1>
-      <p class="hero__lead reveal-line">از معرفی خدمات تا فروش آنلاین و نوبت‌دهی؛ با هم سایتی می‌سازیم که برای کسب‌وکار شما کار کند.</p>
+      <p class="hero__role reveal-line">' . esc($profile['role'] ?? '') . '</p>
+      <p class="hero__lead reveal-line">' . esc($profile['tagline'] ?? '') . '</p>
       <div class="hero__cta reveal-line">' . $cta . '</div>
-      <p class="hero__availability reveal-line"><span aria-hidden="true"></span> همکاری آنلاین با مشتریان سراسر ایران</p>
+      ' . $statsHtml . '
     </div>
     <div class="hero__visual" aria-hidden="true">
       <div class="hero-orb" id="heroOrb">
@@ -128,44 +142,12 @@ function hero(array $content): string {
         <span class="hero-orb__core"></span>
       </div>
     </div>
-    <a class="hero__scroll" href="#services" aria-label="رفتن به بخش خدمات">
+    <a class="hero__scroll" href="#about" aria-label="رفتن به بخش بعدی">
       <span class="hero__scroll-text">اسکرول</span>
       <span class="hero__scroll-line" aria-hidden="true"></span>
     </a>
   </div>
 </section>';
-}
-
-/** خدمات به‌صورت محتوای عمومی، بدون ادعای قیمت یا نتیجه تضمینی. */
-function services(): string {
-    $items = [
-        ['01', 'سایت شرکتی و خدماتی', 'معرفی حرفه‌ای کسب‌وکار، خدمات و راه‌های ارتباط با مشتریان.'],
-        ['02', 'فروشگاه اینترنتی', 'نمایش محصولات و ایجاد یک مسیر روشن برای سفارش و فروش آنلاین.'],
-        ['03', 'رزرو و نوبت‌دهی', 'راهکارهای آنلاین برای معرفی خدمات و مدیریت درخواست‌های نوبت.'],
-        ['04', 'سایت شخصی و نمونه‌کار', 'فضایی اختصاصی برای معرفی شما، توانمندی‌ها و پروژه‌هایتان.'],
-    ];
-    $cards = '';
-    foreach ($items as [$number, $title, $description]) {
-        $cards .= '<article class="service-card reveal"><div class="service-card__top"><span class="service-card__number">' . esc($number) . '</span><span class="service-card__arrow" aria-hidden="true">↗</span></div><h3>' . esc($title) . '</h3><p>' . esc($description) . '</p><a href="#contact" aria-label="گفت‌وگو درباره ' . esc($title) . '">درباره پروژه صحبت کنیم <span aria-hidden="true">←</span></a></article>';
-    }
-    return '<section class="section section--services" id="services" data-section="services"><div class="container">'
-        . sectionHead(['index' => 1, 'kicker' => 'WHAT I DO', 'title' => 'برای ایده شما، یک راه‌حل دیجیتال', 'en' => 'Services', 'text' => 'از یک صفحه معرفی تا یک سایت کامل؛ بر اساس نیاز شما، نه یک نسخه یکسان برای همه.'])
-        . '<div class="services-grid">' . $cards . '</div><div class="services-note"><span>پروژه متفاوتی در ذهن دارید؟</span><a href="#contact">ایده‌تان را با من در میان بگذارید <span aria-hidden="true">←</span></a></div></div></section>';
-}
-
-function processSection(): string {
-    $steps = [
-        ['01', 'گفت‌وگو', 'از هدف، مخاطب و نیازهای پروژه شما شروع می‌کنیم.'],
-        ['02', 'طراحی و ساخت', 'ساختار و ظاهر سایت متناسب با مسیر پروژه شکل می‌گیرد.'],
-        ['03', 'بررسی و راه‌اندازی', 'پس از بررسی و هماهنگی، سایت برای انتشار آماده می‌شود.'],
-    ];
-    $cards = '';
-    foreach ($steps as [$number, $title, $description]) {
-        $cards .= '<li class="process-step reveal"><span class="process-step__number">' . esc($number) . '</span><h3>' . esc($title) . '</h3><p>' . esc($description) . '</p></li>';
-    }
-    return '<section class="section section--process" id="process" data-section="process"><div class="container">'
-        . sectionHead(['index' => 4, 'kicker' => 'THE PROCESS', 'title' => 'از ایده تا شروع', 'en' => 'How it works', 'text' => 'یک مسیر روشن برای تبدیل نیاز شما به یک وب‌سایت کاربردی.'])
-        . '<ol class="process-grid">' . $cards . '</ol><a class="btn btn--primary process-cta" href="#contact">' . icon('send', 18) . '<span>شروع گفت‌وگو</span></a></div></section>';
 }
 
 function languagesBlock(array $languages): string {
@@ -213,12 +195,12 @@ function about(array $content): string {
     return '
 <section class="section" id="about" data-section="about">
   <div class="container">
-    ' . sectionHead(['index' => 3, 'kicker' => 'ABOUT ME', 'title' => 'درباره من', 'text' => 'ترکیبی از منطق مهندسی و حس طراحی — برای ساختن محصولی که هم درست کار کند، هم خوب دیده شود.']) . '
+    ' . sectionHead(['index' => 1, 'kicker' => 'ABOUT ME', 'title' => 'درباره من', 'text' => 'ترکیبی از منطق مهندسی و حس طراحی — برای ساختن محصولی که هم درست کار کند، هم خوب دیده شود.']) . '
     <div class="about">
       <div class="about__main reveal">
         <p class="about__bio">' . esc($profile['bio'] ?? '') . '</p>
         <ul class="about__points">
-          <li>' . icon('check', 16) . '<span>طراحی و توسعه سایت متناسب با نیاز هر پروژه</span></li>
+          <li>' . icon('check', 16) . '<span>طراحی و توسعه کامل سامانه‌های وب، بدون قالب آماده</span></li>
           <li>' . icon('check', 16) . '<span>رابط کاربری سریع، مدرن و کاملاً ریسپانسیو</span></li>
           <li>' . icon('check', 16) . '<span>توجه به جزئیات، امنیت و تجربه کاربری در هر صفحه</span></li>
         </ul>
@@ -333,7 +315,7 @@ function projects(array $content): string {
     return '
 <section class="section section--alt" id="projects" data-section="projects">
   <div class="container">
-    ' . sectionHead(['index' => 2, 'kicker' => 'PROJECTS', 'title' => 'نمونه‌کارها', 'en' => 'Selected Work', 'text' => 'نگاهی به پروژه‌ها و نمونه‌هایی از راهکارهای طراحی‌شده برای نیازهای مختلف.']) . '
+    ' . sectionHead(['index' => 2, 'kicker' => 'PROJECTS', 'title' => 'نمونه‌کارها', 'en' => 'Selected Work', 'text' => 'سامانه‌های واقعی که طراحی، توسعه و راه‌اندازی شده‌اند — برای دیدن نسخه زنده روی هر پروژه کلیک کنید.']) . '
     <div class="projects">
       ' . implode('', array_map('projectCard', $items)) . '
     </div>
@@ -424,7 +406,7 @@ function contact(array $content): string {
     return '
 <section class="section section--contact" id="contact" data-section="contact">
   <div class="container">
-    ' . sectionHead(['index' => 5, 'kicker' => 'CONTACT', 'title' => 'بیایید همکاری کنیم', 'en' => 'Get in touch', 'text' => $settings['contact_note'] ?? '']) . '
+    ' . sectionHead(['index' => 3, 'kicker' => 'CONTACT', 'title' => 'بیایید همکاری کنیم', 'en' => 'Get in touch', 'text' => $settings['contact_note'] ?? '']) . '
     <div class="contact">
       <div class="contact__side reveal">
         <div class="contact__cards">
@@ -519,10 +501,8 @@ function renderHomePage(array $content, string $siteUrl): string {
 ' . pageHeader($profile) . '
 <main id="main">
   ' . hero($content) . '
-  ' . services() . '
-  ' . projects($content) . '
   ' . about($content) . '
-  ' . processSection() . '
+  ' . projects($content) . '
   ' . contact($content) . '
 </main>';
 
