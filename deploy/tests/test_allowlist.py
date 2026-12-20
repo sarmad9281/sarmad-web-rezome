@@ -15,7 +15,7 @@ class DeploymentAllowlistTest(unittest.TestCase):
         self.assertTrue(files)
         self.assertEqual(len(files), len(set(files)))
         for name in files:
-            self.assertRegex(name, r'^(?:index\.php|inc/[a-z0-9_-]+\.php|assets/[a-z0-9_-]+\.(?:js|css|svg))$')
+            self.assertRegex(name, r'^(?:index\.php|deploy-status\.php|inc/[a-z0-9_-]+\.php|assets/[a-z0-9_-]+\.(?:js|css|svg))$')
             self.assertTrue((ROOT / name).is_file(), name)
             self.assertNotIn(name, {'inc/db-local.php', 'inc/install.lock'})
         self.assertNotIn('inc/schema.sql', files)

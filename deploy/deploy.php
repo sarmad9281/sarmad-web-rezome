@@ -8,7 +8,7 @@ $public = $root . '/public_html';
 $state = $root . '/sarmad-deploy-state';
 $url = 'https://github.com/sarmad9281/sarmad-web-rezome/archive/refs/heads/main.zip';
 $files = [
-    'index.php',
+    'index.php', 'deploy-status.php',
     'inc/admin_api.php', 'inc/adminviews.php', 'inc/auth.php', 'inc/content.php',
     'inc/db.php', 'inc/icons-data.php', 'inc/icons.php', 'inc/installer.php',
     'inc/layout.php', 'inc/mockups.php', 'inc/pages.php', 'inc/public_api.php',
@@ -80,6 +80,18 @@ try {
                 @unlink($stage); throw new RuntimeException('Cannot replace: ' . $file);
             }
             $written[] = $file;
+        }
+        // Only record a successful actual deployment, never a dry run.
+        $statusFile = $state . '/status.json';
+        $statusTemp = tempnam($state, 'status-');
+        if ($statusTemp === false) throw new RuntimeException('Cannot stage status');
+        $statusJson = json_encode([
+            'deployed_at_utc' => gmdate('Y-m-d\TH:i:s\Z'),
+            'archive_sha256' => hash_file('sha256', $tmp),
+        ], JSON_UNESCAPED_SLASHES);
+        if (!is_string($statusJson) || file_put_contents($statusTemp, $statusJson, LOCK_EX) !== strlen($statusJson) || !chmod($statusTemp, 0600) || !rename($statusTemp, $statusFile)) {
+            @unlink($statusTemp);
+            throw new RuntimeException('Cannot update deployment status');
         }
         echo "DEPLOY OK; backup: {$backupDir}\n";
     }
