@@ -1,0 +1,4 @@
+# Host-only configuration and installation state
+/config.php
+/inc/db-local.php
+/inc/install.lock

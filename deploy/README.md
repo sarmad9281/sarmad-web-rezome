@@ -1,0 +1,7 @@
+# Deployment draft
+
+This is a CLI-only, manually installed PHP deployment script for the shared host. It defaults to a dry run and downloads the `main` ZIP, which must contain every file in its explicit allowlist. The repository's `main` is not populated yet. Do not enable cron until a full host-specific test and backup have been completed.
+
+The script never deletes or synchronizes directories, runs SQL, or replaces configuration, the installation lock, `.htaccess`, SQL files, or other projects' directories. It backs up existing allowlisted files outside the web root and attempts to restore them on a caught failure. Publication is per-file, not atomic; interruption or restore failures require manual recovery. Backups must be monitored and cleaned up separately. Confirm that the allowlisted files, especially in `inc/` and `assets/`, are not shared with other projects before applying.
+
+The ZIP is read without full extraction. The deployment script lives outside the web root; it is not self-updating. Use host PHP CLI with curl and ZipArchive. Never run a deploy against production without a separately verified full backup of files and database. Dry run changes no site files but creates a private state directory and downloads the archive. Only `SARMAD_DEPLOY_APPLY=1` enables changes. Output and errors should be captured in a private log, not discarded. Do not put deployment status in the public web root.
